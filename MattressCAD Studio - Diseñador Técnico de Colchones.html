@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MattressCAD Studio - Diseñador Técnico de Colchones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .cad-grid {
+            background-color: #f8fafc;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+        }
+        /* Scrollbars limpios */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        input[type="range"] {
+            accent-color: #0284c7;
+        }
+    </style>
+</head>
+<body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col">
+
+    <!-- Barra Superior -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-bold text-sm sm:text-base tracking-tight">MattressCAD <span class="text-sky-400">Studio</span></h1>
+                    <span class="hidden sm:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Ficha Técnica v2.5</span>
+                </div>
+                <p class="text-[11px] text-slate-400 hidden sm:block">Diseñador Isométrico de Corte Transversal y Orden de Armado</p>
+            </div>
+        </div>
+
+        <!-- Nombre del Modelo Editable -->
+        <div class="flex items-center gap-2 flex-1 max-w-md mx-2">
+            <label for="model-name-input" class="text-xs text-slate-400 font-medium whitespace-nowrap">Modelo:</label>
+            <input type="text" id="model-name-input" value="Colchón Ortopédico Bonell Coil-Encased 11&quot;" 
+                   class="w-full bg-slate-800 border border-slate-700 focus:border-sky-400 rounded-lg px-3 py-1.5 text-xs sm:text-sm text-white font-medium outline-none transition">
+        </div>
+
+        <!-- Botones de Exportación -->
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="openSpecModal()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span>Ver Ficha Técnica / Tabla</span>
+            </button>
+            <button type="button" onclick="exportPNG()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Descargar Plano PNG</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notificación Toast No Intrusiva -->
+    <div id="toast-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-xl border border-slate-700">
+        <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+        <span id="toast-text">Acción completada</span>
+    </div>
+
+    <!-- Contenedor Principal de 3 Columnas -->
+    <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- COLUMNA IZQUIERDA: Biblioteca de Capas -->
+        <aside class="w-full lg:w-80 xl:w-88 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col lg:h-full shrink-0">
+            <div class="p-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Biblioteca de Capas</h2>
+                    <p class="text-[11px] text-slate-500">Materiales y núcleos guardados</p>
+                </div>
+                <button type="button" onclick="openLibraryModal()" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition">
+                    <span>+ Nueva Capa</span>
+                </button>
+            </div>
+
+            <!-- Filtro rápido por categoría -->
+            <div class="px-3 py-2 border-b border-slate-100 flex items-center gap-1.5 bg-white">
+                <input type="text" id="library-search" oninput="renderLibraryList()" placeholder="Buscar material..." 
+                       class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-sky-500 outline-none bg-slate-50 focus:bg-white transition">
+                <select id="library-filter-type" onchange="renderLibraryList()" class="text-xs px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 outline-none">
+                    <option value="all">Todos</option>
+                    <option value="quilted_top">Telas</option>
+                    <option value="foam">Espumas</option>
+                    <option value="springs">Resortes</option>
+                    <option value="interlining">Entretelas</option>
+                    <option value="base">Bases</option>
+                </select>
+            </div>
+
+            <!-- Lista de Elementos en Biblioteca -->
+            <div id="library-list" class="flex-1 overflow-y-auto p-2.5 space-y-2 max-h-72 lg:max-h-none">
+                <!-- Renderizado dinámico JS -->
+            </div>
+
+            <!-- Pie de Biblioteca: Respaldo JSON -->
+            <div class="p-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-1.5 text-[11px]">
+                <button type="button" onclick="exportLibraryJSON()" class="px-2 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium transition">
+                    Exportar JSON
+                </button>
+                <label class="px-2 py-1 rounded-md bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-medium cursor-pointer transition">
+                    Importar JSON
+                    <input type="file" id="import-json-input" accept=".json" onchange="importLibraryJSON(event)" class="hidden">
+                </label>
+                <button type="button" onclick="resetDefaultLibrary()" title="Restaurar materiales de fábrica" class="px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 font-medium transition">
+                    Restaurar
+                </button>
+            </div>
+        </aside>
+
+        <!-- COLUMNA CENTRAL: Visor Isométrico 3D en Canvas -->
+        <section class="flex-1 flex flex-col min-w-0 bg-slate-100 lg:h-full relative">
+            <!-- Barra de Herramientas del Visor -->
+            <div class="bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 z-10">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <!-- Vista Armada vs Explosionada -->
+                    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                        <button type="button" id="btn-view-assembled" onclick="setExplodedMode(false)" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">
+                            Vista Armada
+                        </button>
+                        <button type="button" id="btn-view-exploded" onclick="setExplodedMode(true)" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                            Vista Explosionada
+                        </button>
+                    </div>
+
+                    <!-- Corte de Ventana vs Perímetro Completo -->
+                    <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                        <button type="button" id="btn-cutaway-window" onclick="setCutawayMode('window')" title="Muestra corte de ventana en el cajón perimetral para inspeccionar los resortes internos" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-sky-700 shadow-2xs transition">
+                            Corte de Ventana
+                        </button>
+                        <button type="button" id="btn-cutaway-full" onclick="setCutawayMode('full')" title="Muestra el cajón perimetral completo" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                            Perímetro Completo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controles de Cotas y Zoom -->
+                <div class="flex items-center gap-3">
+                    <label class="flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                        <input type="checkbox" id="toggle-dimensions" checked onchange="renderCanvas()" class="w-3.5 h-3.5 rounded text-sky-600">
+                        <span>Cotas Técnicas</span>
+                    </label>
+
+                    <div class="flex items-center gap-1 bg-slate-100 rounded-lg px-1.5 py-0.5 border border-slate-200">
+                        <button type="button" onclick="adjustZoom(-0.1)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:text-slate-900 font-bold text-sm">-</button>
+                        <span id="zoom-indicator" class="text-[11px] font-mono font-semibold text-slate-700 w-10 text-center">100%</span>
+                        <button type="button" onclick="adjustZoom(0.1)" class="w-6 h-6 flex items-center justify-center text-slate-600 hover:text-slate-900 font-bold text-sm">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Área del Canvas -->
+            <div id="canvas-container" class="flex-1 relative cad-grid overflow-hidden min-h-[360px]">
+                <canvas id="mattressCanvas" class="w-full h-full block cursor-pointer"></canvas>
+
+                <!-- Indicador Flotante de Altura Total -->
+                <div class="absolute top-3 left-3 bg-white/95 backdrop-blur-xs border border-slate-200/90 rounded-xl px-3.5 py-2 shadow-sm pointer-events-none">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Altura Total Armada</div>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span id="total-height-in" class="text-lg font-mono font-bold text-slate-900">0"</span>
+                        <span id="total-height-cm" class="text-xs font-mono font-medium text-slate-500">(0.0 cm)</span>
+                    </div>
+                    <div id="total-layers-badge" class="text-[10px] text-sky-700 font-semibold mt-0.5">0 capas activas</div>
+                </div>
+
+                <!-- Leyenda de Interacción -->
+                <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-xs border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-500 pointer-events-none hidden sm:block">
+                    💡 Haz clic sobre cualquier capa en el dibujo para seleccionarla y editar su grosor
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: Orden de Armado Activo -->
+        <aside class="w-full lg:w-96 bg-white border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col lg:h-full shrink-0">
+            <div class="p-3 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
+                <div>
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-700">Orden de Armado</h2>
+                    <p class="text-[11px] text-slate-500">Secuencia de arriba hacia abajo</p>
+                </div>
+                <button type="button" onclick="loadSampleMattress()" class="text-[11px] font-semibold text-sky-600 hover:text-sky-800 px-2 py-1 rounded-md hover:bg-sky-50 transition">
+                    Cargar Ejemplo
+                </button>
+            </div>
+
+            <!-- Lista de Capas Activas -->
+            <div id="active-layers-list" class="flex-1 overflow-y-auto p-3 space-y-2.5 max-h-96 lg:max-h-none">
+                <!-- Renderizado dinámico JS -->
+            </div>
+        </aside>
+    </main>
+
+    <!-- MODAL 1: Crear / Editar Capa en Biblioteca -->
+    <div id="library-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h3 id="modal-lib-title" class="font-bold text-slate-800 text-base">Nueva Capa en Biblioteca</h3>
+                <button type="button" onclick="closeLibraryModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="library-form" onsubmit="saveLibraryItem(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
+                <input type="hidden" id="lib-item-id">
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Material / Componente *</label>
+                    <input type="text" id="lib-item-name" required placeholder="Ej. Núcleo Resorte Bonell Calibre 13" 
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría / Estructura *</label>
+                        <select id="lib-item-type" onchange="onModalTypeChange()" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="quilted_top">Tela Superior Acolchada</option>
+                            <option value="foam">Espuma / Visco / Aglomerado</option>
+                            <option value="bonell">Resorte Bonell Bicónico</option>
+                            <option value="pocket">Resorte Pocket (Ensacado)</option>
+                            <option value="micropocket">Resorte Micro-Pocket</option>
+                            <option value="interlining">Entretela / Non-Woven</option>
+                            <option value="base">Base / Tapicería Inferior</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Grosor por Defecto (pulgadas) *</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="lib-item-thickness" step="0.03125" min="0.03125" max="20" value="1.5" required
+                                   class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono focus:ring-2 focus:ring-sky-500 outline-none">
+                            <button type="button" onclick="setModalOneThirtySecond()" title="Fijar calibre fino 1/32 pulgada" 
+                                    class="px-2.5 py-2 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-300 rounded-lg font-mono text-xs font-semibold shrink-0 transition">
+                                1/32"
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opción Sin Medida (S/M) -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-semibold text-slate-800 block">Lámina sin medida de grosor (S/M)</span>
+                        <span class="text-[11px] text-slate-500">Se lista en la ficha técnica sin sumar altura al total</span>
+                    </div>
+                    <input type="checkbox" id="lib-item-no-measure" onchange="onModalNoMeasureToggle()" class="w-4 h-4 text-sky-600 rounded cursor-pointer">
+                </div>
+
+                <!-- Subtipo de Espuma (visible si es foam) -->
+                <div id="modal-foam-style-box" class="hidden bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+                    <label class="block text-xs font-semibold text-amber-900 mb-1">Acabado Visual de Espuma</label>
+                    <select id="lib-item-foam-style" class="w-full px-2.5 py-1.5 text-xs font-medium border border-amber-300 rounded-lg bg-white text-slate-800 outline-none">
+                        <option value="standard">Espuma Lisa / Viscoelástica / Látex</option>
+                        <option value="agglomerate">Aglomerado Prensado (Bonded Foam Multicolor)</option>
+                    </select>
+                </div>
+
+                <!-- Refuerzo Perimetral (visible si es resorte) -->
+                <div id="modal-perimeter-box" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-2">
+                    <label class="text-xs font-bold text-sky-900 block">Refuerzo Perimetral por Defecto</label>
+                    <select id="lib-item-perimeter-type" class="w-full px-2.5 py-1.5 text-xs font-medium border border-sky-300 rounded-lg bg-white text-slate-800 outline-none">
+                        <option value="none">Sin refuerzo perimetral</option>
+                        <option value="foam_sponge">Foam Encased - Esponja (Poliuretano)</option>
+                        <option value="foam_agglomerate">Foam Encased - Aglomerado (Bonded Foam)</option>
+                        <option value="coil_encased">Coil Encased (Tubos de espuma en resortes perimetrales)</option>
+                        <option value="support_m">Soportes en M (Estabilizadores laterales de acero)</option>
+                        <option value="support_z">Soportes en Z (Estabilizadores laterales de acero)</option>
+                    </select>
+                </div>
+
+                <!-- Colores -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Color Principal</label>
+                        <div class="flex items-center gap-2 border border-slate-300 rounded-lg p-1.5">
+                            <input type="color" id="lib-item-color" value="#e0f2fe" oninput="document.getElementById('lib-color-hex').textContent = this.value" class="w-8 h-7 rounded cursor-pointer border-0">
+                            <span id="lib-color-hex" class="text-xs font-mono text-slate-600">#e0f2fe</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Color Ribete / Encased / Detalle</label>
+                        <div class="flex items-center gap-2 border border-slate-300 rounded-lg p-1.5">
+                            <input type="color" id="lib-item-accent" value="#0284c7" oninput="document.getElementById('lib-accent-hex').textContent = this.value" class="w-8 h-7 rounded cursor-pointer border-0">
+                            <span id="lib-accent-hex" class="text-xs font-mono text-slate-600">#0284c7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Observaciones Técnicas -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observaciones / Especificación Técnica</label>
+                    <input type="text" id="lib-item-notes" placeholder="Ej. Densidad 26 kg/m³, alambre calibre 13, 80 g/m²..." 
+                           class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <!-- Carga de Imagen / Textura Real -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1.5">Textura / Fotografía Real del Material (Opcional)</label>
+                    <div class="flex items-center gap-3">
+                        <div id="texture-preview-box" class="w-14 h-14 rounded-lg border border-dashed border-slate-300 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                            <span class="text-[10px] text-slate-400 text-center px-1">Sin imagen</span>
+                        </div>
+                        <div class="flex-1 space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <label class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 cursor-pointer transition shadow-2xs">
+                                    Seleccionar Imagen
+                                    <input type="file" id="lib-item-image" accept="image/*" onchange="handleTextureUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" id="btn-clear-texture" onclick="clearUploadedTexture()" class="hidden px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 rounded-lg transition">
+                                    Limpiar
+                                </button>
+                            </div>
+                            <p class="text-[10px] text-slate-500">La textura cargada se proyectará directamente sobre la capa en el diagrama 3D.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+                    <button type="button" onclick="closeLibraryModal()" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg shadow-sm">
+                        Guardar en Biblioteca
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Ficha Técnica / Tabla de Especificaciones -->
+    <div id="spec-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base">Ficha Técnica de Armado</h3>
+                    <p id="spec-modal-subtitle" class="text-xs text-slate-500">Orden estructural de arriba hacia abajo</p>
+                </div>
+                <button type="button" onclick="closeSpecModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto">
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 font-semibold">
+                                <th class="py-2.5 px-3 w-12">Pos.</th>
+                                <th class="py-2.5 px-3">Componente / Capa</th>
+                                <th class="py-2.5 px-3">Tipo / Refuerzo Perimetral</th>
+                                <th class="py-2.5 px-3 text-right">Grosor (in)</th>
+                                <th class="py-2.5 px-3 text-right">Grosor (cm)</th>
+                                <th class="py-2.5 px-3">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="spec-table-body" class="divide-y divide-slate-200">
+                            <!-- Renderizado dinámico JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-sky-50 font-bold text-slate-900 border-t-2 border-slate-300">
+                                <td colspan="3" class="py-2.5 px-3 text-right">ALTURA TOTAL DEL COLCHÓN:</td>
+                                <td id="spec-total-in" class="py-2.5 px-3 text-right font-mono text-sky-700">0"</td>
+                                <td id="spec-total-cm" class="py-2.5 px-3 text-right font-mono text-sky-700">0.0 cm</td>
+                                <td class="py-2.5 px-3"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] text-slate-500">Compatible con Excel, Word, Google Sheets y sistemas ERP</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="downloadSpecCSV()" class="px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg flex items-center gap-1.5 transition">
+                        <span>Descargar CSV</span>
+                    </button>
+                    <button type="button" onclick="copySpecTable()" class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg flex items-center gap-1.5 shadow-sm transition">
+                        <span>Copiar Tabla para Excel/Word</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * MATTRESSCAD STUDIO - MOTOR DE DATOS, BIBLIOTECA Y RENDERIZADO ISOMÉTRICO
+         * ============================================================================
+         */
+        const STORAGE_KEY_LIB = 'mattresscad_studio_lib_v3';
+        const STORAGE_KEY_ACTIVE = 'mattresscad_studio_active_v3';
+        const CM_PER_INCH = 2.54;
+
+        // Catálogo inicial predefinido en pulgadas
+        const INITIAL_LIBRARY = [
+            {
+                id: 'lib_quilted_top',
+                name: 'Tela Jacquard Acolchada',
+                type: 'quilted_top',
+                foamStyle: 'standard',
+                defaultThickness: 1.25,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#7da2c8',
+                accent: '#e0533c',
+                notes: 'Tejido Jacquard matelassé con fibra siliconada y ribete perimetral',
+                imageData: null
+            },
+            {
+                id: 'lib_visco_foam',
+                name: 'Espuma Viscoelástica (Memory Foam)',
+                type: 'foam',
+                foamStyle: 'standard',
+                defaultThickness: 1.5,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#f8fafc',
+                accent: '#cbd5e1',
+                notes: 'Densidad 45 kg/m³ termosensible',
+                imageData: null
+            },
+            {
+                id: 'lib_foam_d26',
+                name: 'Espuma Poliuretano D26',
+                type: 'foam',
+                foamStyle: 'standard',
+                defaultThickness: 1.0,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#bae6fd',
+                accent: '#38bdf8',
+                notes: 'Densidad 26 kg/m³ confort intermedio',
+                imageData: null
+            },
+            {
+                id: 'lib_bonell_core',
+                name: 'Núcleo Resorte Bonell',
+                type: 'bonell',
+                foamStyle: 'standard',
+                defaultThickness: 6.0,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#1e293b',
+                accent: '#475569',
+                notes: 'Resorte bicónico acero templado calibre 13 con varilla perimetral',
+                imageData: null
+            },
+            {
+                id: 'lib_bonell_coil_encased',
+                name: 'Núcleo Resorte Bonell + Coil Encased',
+                type: 'bonell',
+                foamStyle: 'standard',
+                defaultThickness: 6.0,
+                noMeasure: false,
+                perimeterType: 'coil_encased',
+                color: '#1e293b',
+                accent: '#475569',
+                notes: 'Bonell calibre 13 con cilindros huecos de espuma blanca en perímetro',
+                imageData: null
+            },
+            {
+                id: 'lib_pocket_core',
+                name: 'Núcleo Resorte Pocket',
+                type: 'pocket',
+                foamStyle: 'standard',
+                defaultThickness: 6.5,
+                noMeasure: false,
+                perimeterType: 'foam_sponge',
+                color: '#1e3a8a',
+                accent: '#475569',
+                notes: 'Resortes ensacados independientes con cajón Foam Encased',
+                imageData: null
+            },
+            {
+                id: 'lib_micropocket',
+                name: 'Resorte Micro-Pocket',
+                type: 'micropocket',
+                foamStyle: 'standard',
+                defaultThickness: 1.5,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#0284c7',
+                accent: '#38bdf8',
+                notes: 'Capa auxiliar de mini resortes ensacados de alta respuesta',
+                imageData: null
+            },
+            {
+                id: 'lib_agglomerate_d80',
+                name: 'Aglomerado D80',
+                type: 'foam',
+                foamStyle: 'agglomerate',
+                defaultThickness: 1.0,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#eab308',
+                accent: '#b45309',
+                notes: 'Espuma aglomerada prensada de alta firmeza 80 kg/m³',
+                imageData: null
+            },
+            {
+                id: 'lib_interlining',
+                name: 'Entretela Antideslizante 1/32"',
+                type: 'interlining',
+                foamStyle: 'standard',
+                defaultThickness: 0.03125,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#334155',
+                accent: '#64748b',
+                notes: 'Tela no tejida (Non-Woven) 80 g/m² antideslizante',
+                imageData: null
+            },
+            {
+                id: 'lib_base_upholstered',
+                name: 'Base Tapizada',
+                type: 'base',
+                foamStyle: 'standard',
+                defaultThickness: 0.75,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#1e293b',
+                accent: '#0f172a',
+                notes: 'Base inferior acolchada y tapizada en tela oscura',
+                imageData: null
+            }
+        ];
+
+        // Armado de ejemplo inicial
+        const SAMPLE_MATTRESS_LAYERS = [
+            {
+                uid: 'act_1',
+                libId: 'lib_quilted_top',
+                name: 'Tela Jacquard Acolchada',
+                type: 'quilted_top',
+                foamStyle: 'standard',
+                thickness: 1.25,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#7da2c8',
+                accent: '#e0533c',
+                notes: 'Tejido Jacquard matelassé con fibra siliconada y ribete perimetral',
+                imageData: null
+            },
+            {
+                uid: 'act_2',
+                libId: 'lib_visco_foam',
+                name: 'Espuma Viscoelástica (Memory Foam)',
+                type: 'foam',
+                foamStyle: 'standard',
+                thickness: 1.5,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#f8fafc',
+                accent: '#cbd5e1',
+                notes: 'Densidad 45 kg/m³ termosensible',
+                imageData: null
+            },
+            {
+                uid: 'act_3',
+                libId: 'lib_agglomerate_d80',
+                name: 'Aglomerado D80 (Aislante Superior)',
+                type: 'foam',
+                foamStyle: 'agglomerate',
+                thickness: 1.0,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#eab308',
+                accent: '#b45309',
+                notes: 'Espuma aglomerada prensada 80 kg/m³ sobre parrilla de resortes',
+                imageData: null
+            },
+            {
+                uid: 'act_4',
+                libId: 'lib_bonell_coil_encased',
+                name: 'Núcleo Resorte Bonell + Coil Encased',
+                type: 'bonell',
+                foamStyle: 'standard',
+                thickness: 6.0,
+                noMeasure: false,
+                perimeterType: 'coil_encased',
+                color: '#1e293b',
+                accent: '#475569',
+                notes: 'Bonell calibre 13 con cilindros huecos de espuma blanca en perímetro',
+                imageData: null
+            },
+            {
+                uid: 'act_5',
+                libId: 'lib_foam_d26',
+                name: 'Espuma Poliuretano D26 Inferior',
+                type: 'foam',
+                foamStyle: 'standard',
+                thickness: 1.25,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#e2e8f0',
+                accent: '#94a3b8',
+                notes: 'Base amortiguadora inferior D26',
+                imageData: null
+            },
+            {
+                uid: 'act_6',
+                libId: 'lib_interlining',
+                name: 'Entretela Antideslizante 1/32"',
+                type: 'interlining',
+                foamStyle: 'standard',
+                thickness: 0.03125,
+                noMeasure: false,
+                perimeterType: 'none',
+                color: '#334155',
+                accent: '#64748b',
+                notes: 'Tela no tejida (Non-Woven) 80 g/m² antideslizante',
+                imageData: null
+            }
+        ];
+
+        // Estado de la aplicación
+        let libraryItems = [];
+        let activeLayers = [];
+        let selectedLayerUid = null;
+        let isExplodedMode = false;
+        let cutawayMode = 'window'; // 'window' | 'full'
+        let zoomScale = 1.0;
+        let modalUploadedTexture = null;
+        let layerHitRegions = [];
+
+        // Caché de texturas e imágenes
+        const textureImageCache = new Map();
+        let agglomeratePatternCache = null;
+
+        /**
+         * ============================================================================
+         * UTILIDADES DE FORMATO (PULGADAS, FRACCIONES Y CM)
+         * ============================================================================
+         */
+        function formatInches(val, noMeasure = false) {
+            if (noMeasure) return 'S/M';
+            const n = Number(val) || 0;
+            if (Math.abs(n - 0.03125) < 0.0005) return '1/32"';
+            if (Math.abs(n - 0.0625) < 0.0005) return '1/16"';
+            if (Math.abs(n - 0.125) < 0.0005) return '1/8"';
+            const rounded = Math.round(n * 1000) / 1000;
+            return `${rounded}"`;
+        }
+
+        function formatCm(val, noMeasure = false) {
+            if (noMeasure) return 'Nominal';
+            const cm = (Number(val) || 0) * CM_PER_INCH;
+            return cm < 0.2 ? `${cm.toFixed(2)} cm` : `${cm.toFixed(1)} cm`;
+        }
+
+        function formatDual(val, noMeasure = false) {
+            if (noMeasure) return 'S/M (Sin medida)';
+            return `${formatInches(val)} (${formatCm(val)})`;
+        }
+
+        function getLayerEffectiveInches(layer) {
+            return layer.noMeasure ? 0 : (Number(layer.thickness) || 0);
+        }
+
+        function getCategoryName(type) {
+            const labels = {
+                quilted_top: 'Tela Acolchada',
+                foam: 'Espuma / Sólido',
+                bonell: 'Resorte Bonell',
+                pocket: 'Resorte Pocket',
+                micropocket: 'Micro-Pocket',
+                interlining: 'Entretela / Non-Woven',
+                base: 'Base Tapizada'
+            };
+            return labels[type] || type;
+        }
+
+        function getPerimeterLabel(pType) {
+            const labels = {
+                none: 'Sin refuerzo perimetral',
+                foam_sponge: 'Foam Encased (Esponja)',
+                foam_agglomerate: 'Foam Encased (Aglomerado)',
+                coil_encased: 'Coil Encased (Tubos espuma)',
+                support_m: 'Soportes en M',
+                support_z: 'Soportes en Z'
+            };
+            return labels[pType] || '';
+        }
+
+        function isSpringType(type) {
+            return type === 'bonell' || type === 'pocket' || type === 'micropocket';
+        }
+
+        function showToast(message, icon = '✓') {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-text').textContent = message;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimeout);
+            window._toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * PERSISTENCIA EN LOCALSTORAGE
+         * ============================================================================
+         */
+        function loadPersistentState() {
+            try {
+                const rawLib = localStorage.getItem(STORAGE_KEY_LIB);
+                const rawAct = localStorage.getItem(STORAGE_KEY_ACTIVE);
+                libraryItems = rawLib ? JSON.parse(rawLib) : JSON.parse(JSON.stringify(INITIAL_LIBRARY));
+                activeLayers = rawAct ? JSON.parse(rawAct) : JSON.parse(JSON.stringify(SAMPLE_MATTRESS_LAYERS));
+            } catch (e) {
+                libraryItems = JSON.parse(JSON.stringify(INITIAL_LIBRARY));
+                activeLayers = JSON.parse(JSON.stringify(SAMPLE_MATTRESS_LAYERS));
+            }
+            if (activeLayers.length > 0) {
+                selectedLayerUid = activeLayers[0].uid;
+            }
+        }
+
+        function savePersistentState() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LIB, JSON.stringify(libraryItems));
+                localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeLayers));
+            } catch (e) {
+                showToast('Almacenamiento lleno: reduce el tamaño de las imágenes', '⚠️');
+            }
+        }
+
+        function resetDefaultLibrary() {
+            libraryItems = JSON.parse(JSON.stringify(INITIAL_LIBRARY));
+            savePersistentState();
+            renderLibraryList();
+            showToast('Biblioteca restaurada con materiales predeterminados');
+        }
+
+        function loadSampleMattress() {
+            activeLayers = JSON.parse(JSON.stringify(SAMPLE_MATTRESS_LAYERS));
+            selectedLayerUid = activeLayers[0]?.uid || null;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+            showToast('Modelo de ejemplo cargado');
+        }
+
+        /**
+         * ============================================================================
+         * GESTIÓN DE BIBLIOTECA DE CAPAS (PANEL IZQUIERDO Y MODAL)
+         * ============================================================================
+         */
+        function renderLibraryList() {
+            const container = document.getElementById('library-list');
+            const query = (document.getElementById('library-search').value || '').toLowerCase().trim();
+            const typeFilter = document.getElementById('library-filter-type').value;
+
+            const filtered = libraryItems.filter(item => {
+                const matchesQuery = !query || item.name.toLowerCase().includes(query) || (item.notes || '').toLowerCase().includes(query);
+                let matchesType = true;
+                if (typeFilter === 'springs') {
+                    matchesType = isSpringType(item.type);
+                } else if (typeFilter !== 'all') {
+                    matchesType = item.type === typeFilter;
+                }
+                return matchesQuery && matchesType;
+            });
+
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No se encontraron materiales con ese filtro.</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'group bg-white hover:bg-slate-50 border border-slate-200 hover:border-sky-300 rounded-xl p-2.5 flex items-center gap-2.5 transition shadow-2xs';
+
+                let previewHtml = '';
+                if (item.imageData) {
+                    previewHtml = `<img src="${item.imageData}" alt="${item.name}" class="w-11 h-11 rounded-lg object-cover border border-slate-300 shrink-0">`;
+                } else {
+                    const isAgg = item.type === 'foam' && item.foamStyle === 'agglomerate';
+                    const bgStyle = isAgg
+                        ? 'background: radial-gradient(circle at 30% 30%, #f97316 2px, transparent 3px), radial-gradient(circle at 70% 60%, #ec4899 2px, transparent 3px), radial-gradient(circle at 45% 75%, #38bdf8 2px, transparent 3px), #eab308;'
+                        : `background-color: ${item.color};`;
+                    previewHtml = `
+                        <div class="w-11 h-11 rounded-lg border border-slate-300 shrink-0 relative flex items-center justify-center overflow-hidden" style="${bgStyle}">
+                            <div class="w-full h-1.5 absolute bottom-0" style="background-color: ${item.accent};"></div>
+                            <span class="text-[9px] font-mono font-bold px-1 rounded bg-white/90 text-slate-800 shadow-2xs">${formatInches(item.defaultThickness, item.noMeasure)}</span>
+                        </div>
+                    `;
+                }
+
+                const perimBadge = isSpringType(item.type) && item.perimeterType && item.perimeterType !== 'none'
+                    ? `<span class="inline-block text-[9px] font-semibold px-1.5 py-0.2 rounded bg-sky-100 text-sky-800">${getPerimeterLabel(item.perimeterType)}</span>`
+                    : '';
+
+                card.innerHTML = `
+                    ${previewHtml}
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-semibold text-slate-800 truncate" title="${item.name}">${item.name}</div>
+                        <div class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1 mt-0.5">
+                            <span>${getCategoryName(item.type)}</span>
+                            <span>•</span>
+                            <span class="font-mono font-medium text-slate-700">${formatDual(item.defaultThickness, item.noMeasure)}</span>
+                        </div>
+                        ${perimBadge ? `<div class="mt-1">${perimBadge}</div>` : ''}
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openLibraryModal('${item.id}')" title="Editar capa en biblioteca" 
+                                class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 rounded-lg transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                        </button>
+                        <button type="button" onclick="addLibraryItemToActive('${item.id}')" title="Agregar al armado del colchón" 
+                                class="p-1.5 bg-sky-50 hover:bg-sky-600 text-sky-600 hover:text-white rounded-lg transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openLibraryModal(editId = null) {
+            const modal = document.getElementById('library-modal');
+            const form = document.getElementById('library-form');
+            form.reset();
+            modalUploadedTexture = null;
+            updateModalTexturePreview(null);
+
+            if (editId) {
+                const item = libraryItems.find(x => x.id === editId);
+                if (!item) return;
+                document.getElementById('modal-lib-title').textContent = 'Editar Capa de Biblioteca';
+                document.getElementById('lib-item-id').value = item.id;
+                document.getElementById('lib-item-name').value = item.name;
+                document.getElementById('lib-item-type').value = item.type;
+                document.getElementById('lib-item-thickness').value = item.defaultThickness;
+                document.getElementById('lib-item-no-measure').checked = !!item.noMeasure;
+                document.getElementById('lib-item-foam-style').value = item.foamStyle || 'standard';
+                document.getElementById('lib-item-perimeter-type').value = item.perimeterType || 'none';
+                document.getElementById('lib-item-color').value = item.color || '#e0f2fe';
+                document.getElementById('lib-color-hex').textContent = item.color || '#e0f2fe';
+                document.getElementById('lib-item-accent').value = item.accent || '#0284c7';
+                document.getElementById('lib-accent-hex').textContent = item.accent || '#0284c7';
+                document.getElementById('lib-item-notes').value = item.notes || '';
+                if (item.imageData) {
+                    modalUploadedTexture = item.imageData;
+                    updateModalTexturePreview(item.imageData);
+                }
+            } else {
+                document.getElementById('modal-lib-title').textContent = 'Nueva Capa en Biblioteca';
+                document.getElementById('lib-item-id').value = '';
+                document.getElementById('lib-item-thickness').value = '1.5';
+                document.getElementById('lib-item-no-measure').checked = false;
+                document.getElementById('lib-item-foam-style').value = 'standard';
+                document.getElementById('lib-item-perimeter-type').value = 'none';
+                document.getElementById('lib-item-color').value = '#e0f2fe';
+                document.getElementById('lib-color-hex').textContent = '#e0f2fe';
+                document.getElementById('lib-item-accent').value = '#0284c7';
+                document.getElementById('lib-accent-hex').textContent = '#0284c7';
+            }
+
+            onModalTypeChange();
+            onModalNoMeasureToggle();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLibraryModal() {
+            const modal = document.getElementById('library-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function onModalTypeChange() {
+            const type = document.getElementById('lib-item-type').value;
+            const foamBox = document.getElementById('modal-foam-style-box');
+            const perimBox = document.getElementById('modal-perimeter-box');
+
+            foamBox.classList.toggle('hidden', type !== 'foam');
+            perimBox.classList.toggle('hidden', !isSpringType(type));
+
+            if (type === 'interlining' && !document.getElementById('lib-item-id').value) {
+                document.getElementById('lib-item-thickness').value = '0.03125';
+                document.getElementById('lib-item-color').value = '#334155';
+                document.getElementById('lib-color-hex').textContent = '#334155';
+            }
+        }
+
+        function setModalOneThirtySecond() {
+            document.getElementById('lib-item-thickness').value = '0.03125';
+            document.getElementById('lib-item-no-measure').checked = false;
+            onModalNoMeasureToggle();
+        }
+
+        function onModalNoMeasureToggle() {
+            const checked = document.getElementById('lib-item-no-measure').checked;
+            const input = document.getElementById('lib-item-thickness');
+            input.disabled = checked;
+            input.classList.toggle('opacity-50', checked);
+            input.classList.toggle('bg-slate-100', checked);
+        }
+
+        function handleTextureUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const tmpCanvas = document.createElement('canvas');
+                    const maxDim = 256;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round(h * maxDim / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round(w * maxDim / h);
+                            h = maxDim;
+                        }
+                    }
+                    tmpCanvas.width = w;
+                    tmpCanvas.height = h;
+                    tmpCanvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    modalUploadedTexture = tmpCanvas.toDataURL('image/jpeg', 0.85);
+                    updateModalTexturePreview(modalUploadedTexture);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearUploadedTexture() {
+            modalUploadedTexture = null;
+            const fileInput = document.getElementById('lib-item-image');
+            if (fileInput) fileInput.value = '';
+            updateModalTexturePreview(null);
+        }
+
+        function updateModalTexturePreview(dataUrl) {
+            const box = document.getElementById('texture-preview-box');
+            const btn = document.getElementById('btn-clear-texture');
+            if (dataUrl) {
+                box.innerHTML = `<img src="${dataUrl}" alt="Vista previa" class="w-full h-full object-cover">`;
+                btn.classList.remove('hidden');
+            } else {
+                box.innerHTML = `<span class="text-[10px] text-slate-400 text-center px-1">Sin imagen</span>`;
+                btn.classList.add('hidden');
+            }
+        }
+
+        function saveLibraryItem(event) {
+            event.preventDefault();
+            const id = document.getElementById('lib-item-id').value;
+            const name = document.getElementById('lib-item-name').value.trim();
+            const type = document.getElementById('lib-item-type').value;
+            const noMeasure = document.getElementById('lib-item-no-measure').checked;
+            const defaultThickness = noMeasure ? 0.03125 : Math.max(0.03125, parseFloat(document.getElementById('lib-item-thickness').value) || 0.03125);
+            const foamStyle = document.getElementById('lib-item-foam-style').value || 'standard';
+            const perimeterType = isSpringType(type) ? (document.getElementById('lib-item-perimeter-type').value || 'none') : 'none';
+            const color = document.getElementById('lib-item-color').value;
+            const accent = document.getElementById('lib-item-accent').value;
+            const notes = document.getElementById('lib-item-notes').value.trim();
+
+            const itemObj = {
+                id: id || 'lib_' + Date.now(),
+                name,
+                type,
+                foamStyle,
+                defaultThickness,
+                noMeasure,
+                perimeterType,
+                color,
+                accent,
+                notes,
+                imageData: modalUploadedTexture
+            };
+
+            if (id) {
+                const idx = libraryItems.findIndex(x => x.id === id);
+                if (idx !== -1) libraryItems[idx] = itemObj;
+                showToast('Capa actualizada en biblioteca');
+            } else {
+                libraryItems.unshift(itemObj);
+                showToast('Nueva capa guardada en biblioteca');
+            }
+
+            savePersistentState();
+            renderLibraryList();
+            closeLibraryModal();
+        }
+
+        function exportLibraryJSON() {
+            const blob = new Blob([JSON.stringify(libraryItems, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mattresscad_biblioteca_capas.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Biblioteca exportada a JSON');
+        }
+
+        function importLibraryJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        libraryItems = parsed;
+                        savePersistentState();
+                        renderLibraryList();
+                        showToast(`Se importaron ${parsed.length} capas correctamente`);
+                    } else {
+                        showToast('El archivo JSON no contiene capas válidas', '⚠️');
+                    }
+                } catch (err) {
+                    showToast('Error al procesar el archivo JSON', '⚠️');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /**
+         * ============================================================================
+         * GESTIÓN DE ORDEN DE ARMADO ACTIVO (PANEL DERECHO)
+         * ============================================================================
+         */
+        function addLibraryItemToActive(libId) {
+            const libItem = libraryItems.find(x => x.id === libId);
+            if (!libItem) return;
+
+            const newLayer = {
+                uid: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                libId: libItem.id,
+                name: libItem.name,
+                type: libItem.type,
+                foamStyle: libItem.foamStyle || 'standard',
+                thickness: libItem.defaultThickness,
+                noMeasure: !!libItem.noMeasure,
+                perimeterType: libItem.perimeterType || 'none',
+                color: libItem.color,
+                accent: libItem.accent,
+                notes: libItem.notes || '',
+                imageData: libItem.imageData || null
+            };
+
+            if (newLayer.type === 'quilted_top') {
+                activeLayers.unshift(newLayer);
+            } else if (newLayer.type === 'interlining' || newLayer.type === 'base') {
+                activeLayers.push(newLayer);
+            } else {
+                const pos = activeLayers.length > 0 ? 1 : 0;
+                activeLayers.splice(pos, 0, newLayer);
+            }
+
+            selectedLayerUid = newLayer.uid;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+            showToast(`Añadida: ${newLayer.name}`);
+        }
+
+        function duplicateActiveLayer(uid) {
+            const idx = activeLayers.findIndex(x => x.uid === uid);
+            if (idx === -1) return;
+            const copy = JSON.parse(JSON.stringify(activeLayers[idx]));
+            copy.uid = 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            activeLayers.splice(idx + 1, 0, copy);
+            selectedLayerUid = copy.uid;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+            showToast('Capa duplicada');
+        }
+
+        function removeActiveLayer(uid) {
+            activeLayers = activeLayers.filter(x => x.uid !== uid);
+            if (selectedLayerUid === uid) {
+                selectedLayerUid = activeLayers[0]?.uid || null;
+            }
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function moveActiveLayer(uid, delta) {
+            const idx = activeLayers.findIndex(x => x.uid === uid);
+            if (idx === -1) return;
+            const newIdx = idx + delta;
+            if (newIdx < 0 || newIdx >= activeLayers.length) return;
+            const temp = activeLayers[idx];
+            activeLayers[idx] = activeLayers[newIdx];
+            activeLayers[newIdx] = temp;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function selectActiveLayer(uid) {
+            selectedLayerUid = uid;
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function updateActiveLayerName(uid, newName) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            layer.name = newName.trim() || layer.name;
+            savePersistentState();
+            renderCanvas();
+        }
+
+        function updateActiveLayerThickness(uid, rawVal) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            const val = Math.max(0.03125, Math.min(20, parseFloat(rawVal) || 0.03125));
+            layer.thickness = val;
+            layer.noMeasure = false;
+            savePersistentState();
+
+            const slider = document.getElementById(`slider-${uid}`);
+            const num = document.getElementById(`num-${uid}`);
+            const cmSpan = document.getElementById(`cm-${uid}`);
+            if (slider && document.activeElement !== slider) slider.value = val;
+            if (num && document.activeElement !== num) num.value = val;
+            if (cmSpan) cmSpan.textContent = `(${formatCm(val, false)})`;
+
+            updateHeightSummary();
+            renderCanvas();
+        }
+
+        function setActiveLayerOneThirtySecond(uid) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            layer.thickness = 0.03125;
+            layer.noMeasure = false;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function toggleActiveLayerNoMeasure(uid) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            layer.noMeasure = !layer.noMeasure;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function updateActiveLayerPerimeter(uid, perimeterType) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            layer.perimeterType = perimeterType;
+            if (perimeterType === 'foam_agglomerate') {
+                layer.accent = '#d97706';
+            } else if (perimeterType === 'foam_sponge' && (!layer.accent || layer.accent === '#d97706')) {
+                layer.accent = '#475569';
+            }
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function updateActiveLayerColor(uid, field, value) {
+            const layer = activeLayers.find(x => x.uid === uid);
+            if (!layer) return;
+            layer[field] = value;
+            savePersistentState();
+            renderActiveLayers();
+            renderCanvas();
+        }
+
+        function updateHeightSummary() {
+            const totalIn = activeLayers.reduce((acc, l) => acc + getLayerEffectiveInches(l), 0);
+            const totalCm = totalIn * CM_PER_INCH;
+            document.getElementById('total-height-in').textContent = formatInches(totalIn);
+            document.getElementById('total-height-cm').textContent = `(${totalCm.toFixed(1)} cm)`;
+            document.getElementById('total-layers-badge').textContent = `${activeLayers.length} ${activeLayers.length === 1 ? 'capa activa' : 'capas activas'}`;
+        }
+
+        function renderActiveLayers() {
+            const container = document.getElementById('active-layers-list');
+            container.innerHTML = '';
+            updateHeightSummary();
+
+            if (activeLayers.length === 0) {
+                container.innerHTML = `
+                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-6 text-center">
+                        <p class="text-xs font-semibold text-slate-600">No hay capas en el colchón</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Haz clic en "+" en cualquier material de la biblioteca para empezar.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            activeLayers.forEach((layer, idx) => {
+                const isSelected = layer.uid === selectedLayerUid;
+                const spring = isSpringType(layer.type);
+                const thin = layer.type === 'interlining' || layer.type === 'base';
+                const pType = layer.perimeterType || 'none';
+
+                const card = document.createElement('div');
+                card.className = `rounded-xl border p-3 transition ${
+                    isSelected
+                        ? 'bg-sky-50/70 border-sky-500 ring-1 ring-sky-500 shadow-xs'
+                        : 'bg-white border-slate-200 hover:border-slate-300'
+                }`;
+                card.onclick = (e) => {
+                    if (!e.target.closest('button') && !e.target.closest('input') && !e.target.closest('select')) {
+                        selectActiveLayer(layer.uid);
+                    }
+                };
+
+                let thinControls = '';
+                if (thin) {
+                    const is132 = !layer.noMeasure && Math.abs(Number(layer.thickness) - 0.03125) < 0.0005;
+                    thinControls = `
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <button type="button" onclick="setActiveLayerOneThirtySecond('${layer.uid}')"
+                                    class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold border transition ${
+                                        is132 ? 'bg-sky-600 text-white border-sky-600' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200'
+                                    }">
+                                Calibre 1/32"
+                            </button>
+                            <label class="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                                <input type="checkbox" ${layer.noMeasure ? 'checked' : ''} onchange="toggleActiveLayerNoMeasure('${layer.uid}')" class="rounded text-sky-600">
+                                <span>Sin medida (S/M)</span>
+                            </label>
+                        </div>
+                    `;
+                }
+
+                let springControls = '';
+                if (spring) {
+                    springControls = `
+                        <div class="mt-2.5 pt-2.5 border-t border-slate-200/70 space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-semibold text-slate-700">Refuerzo Perimetral:</span>
+                                ${pType === 'foam_sponge' ? `
+                                    <label class="flex items-center gap-1 text-[10px] text-slate-500 cursor-pointer">
+                                        <span>Esponja:</span>
+                                        <input type="color" value="${layer.accent || '#475569'}" onchange="updateActiveLayerColor('${layer.uid}', 'accent', this.value)" class="w-5 h-5 rounded border border-slate-300 cursor-pointer">
+                                    </label>
+                                ` : ''}
+                            </div>
+                            <select onchange="updateActiveLayerPerimeter('${layer.uid}', this.value)" 
+                                    class="w-full text-xs font-medium text-slate-800 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 outline-none focus:border-sky-500">
+                                <option value="none" ${pType === 'none' ? 'selected' : ''}>Sin refuerzo perimetral</option>
+                                <option value="foam_sponge" ${pType === 'foam_sponge' ? 'selected' : ''}>Foam Encased - Esponja</option>
+                                <option value="foam_agglomerate" ${pType === 'foam_agglomerate' ? 'selected' : ''}>Foam Encased - Aglomerado</option>
+                                <option value="coil_encased" ${pType === 'coil_encased' ? 'selected' : ''}>Coil Encased (Tubos de espuma)</option>
+                                <option value="support_m" ${pType === 'support_m' ? 'selected' : ''}>Soportes en M</option>
+                                <option value="support_z" ${pType === 'support_z' ? 'selected' : ''}>Soportes en Z</option>
+                            </select>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-1.5">
+                        <div class="flex items-center gap-2 flex-1 min-w-0">
+                            <span class="w-5 h-5 rounded-md bg-slate-800 text-white font-mono text-[11px] font-bold flex items-center justify-center shrink-0">
+                                ${idx + 1}
+                            </span>
+                            <input type="color" value="${layer.color}" onchange="updateActiveLayerColor('${layer.uid}', 'color', this.value)" 
+                                   title="Cambiar color de capa" class="w-4 h-4 rounded cursor-pointer border border-slate-300 shrink-0 p-0">
+                            <input type="text" value="${layer.name}" onchange="updateActiveLayerName('${layer.uid}', this.value)"
+                                   class="text-xs font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-sky-500 outline-none truncate w-full">
+                        </div>
+
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button type="button" onclick="moveActiveLayer('${layer.uid}', -1)" ${idx === 0 ? 'disabled' : ''} title="Subir capa"
+                                    class="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-25 rounded hover:bg-slate-100">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+                            </button>
+                            <button type="button" onclick="moveActiveLayer('${layer.uid}', 1)" ${idx === activeLayers.length - 1 ? 'disabled' : ''} title="Bajar capa"
+                                    class="p-1 text-slate-500 hover:text-slate-900 disabled:opacity-25 rounded hover:bg-slate-100">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <button type="button" onclick="duplicateActiveLayer('${layer.uid}')" title="Duplicar capa"
+                                    class="p-1 text-slate-400 hover:text-sky-600 rounded hover:bg-sky-50">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                            </button>
+                            <button type="button" onclick="removeActiveLayer('${layer.uid}')" title="Eliminar capa"
+                                    class="p-1 text-slate-400 hover:text-red-600 rounded hover:bg-red-50">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Control de Grosor en Pulgadas + cm -->
+                    <div class="mt-2.5 flex items-center gap-2 ${layer.noMeasure ? 'opacity-50' : ''}">
+                        <span class="text-[10px] font-medium text-slate-500">Grosor:</span>
+                        <input type="range" id="slider-${layer.uid}" min="0.03125" max="12" step="0.03125" value="${layer.thickness}"
+                               ${layer.noMeasure ? 'disabled' : ''} oninput="updateActiveLayerThickness('${layer.uid}', this.value)" class="flex-1">
+                        <div class="flex items-center gap-0.5 bg-slate-100 border border-slate-200 rounded-md px-1.5 py-0.5">
+                            ${layer.noMeasure ? `
+                                <span class="w-11 text-right font-mono text-xs font-bold text-slate-700">S/M</span>
+                            ` : `
+                                <input type="number" id="num-${layer.uid}" min="0.03125" max="20" step="0.03125" value="${layer.thickness}"
+                                       onchange="updateActiveLayerThickness('${layer.uid}', this.value)"
+                                       class="w-12 text-right font-mono text-xs font-bold bg-transparent outline-none text-slate-900">
+                                <span class="text-[10px] font-mono font-bold text-slate-600">in</span>
+                            `}
+                        </div>
+                        <span id="cm-${layer.uid}" class="text-[10px] font-mono text-slate-400 w-14 text-right">(${formatCm(layer.thickness, layer.noMeasure)})</span>
+                    </div>
+
+                    ${thinControls}
+                    ${springControls}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * VISOR ISOMÉTRICO 3D EN HTML5 CANVAS
+         * ============================================================================
+         */
+        function setExplodedMode(exploded) {
+            isExplodedMode = exploded;
+            const btnAsm = document.getElementById('btn-view-assembled');
+            const btnExp = document.getElementById('btn-view-exploded');
+            if (exploded) {
+                btnExp.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+                btnAsm.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnAsm.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-2xs transition';
+                btnExp.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+            }
+            renderCanvas();
+        }
+
+        function setCutawayMode(mode) {
+            cutawayMode = mode;
+            const btnWin = document.getElementById('btn-cutaway-window');
+            const btnFull = document.getElementById('btn-cutaway-full');
+            if (mode === 'window') {
+                btnWin.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-sky-700 shadow-2xs transition';
+                btnFull.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+            } else {
+                btnFull.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-sky-700 shadow-2xs transition';
+                btnWin.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+            }
+            renderCanvas();
+        }
+
+        function adjustZoom(delta) {
+            zoomScale = Math.max(0.6, Math.min(1.6, Math.round((zoomScale + delta) * 10) / 10));
+            document.getElementById('zoom-indicator').textContent = `${Math.round(zoomScale * 100)}%`;
+            renderCanvas();
+        }
+
+        function resizeCanvasToContainer() {
+            const container = document.getElementById('canvas-container');
+            const canvas = document.getElementById('mattressCanvas');
+            if (!container || !canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = container.getBoundingClientRect();
+            canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+            canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+            renderCanvas();
+        }
+
+        function setupCanvasHitDetection() {
+            const canvas = document.getElementById('mattressCanvas');
+            canvas.addEventListener('click', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                const px = (e.clientX - rect.left) * dpr;
+                const py = (e.clientY - rect.top) * dpr;
+
+                for (let i = 0; i < layerHitRegions.length; i++) {
+                    if (isPointInPolygon(px, py, layerHitRegions[i].polygon)) {
+                        selectActiveLayer(layerHitRegions[i].uid);
+                        break;
+                    }
+                }
+            });
+        }
+
+        function isPointInPolygon(x, y, poly) {
+            let inside = false;
+            for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+                const xi = poly[i].x, yi = poly[i].y;
+                const xj = poly[j].x, yj = poly[j].y;
+                const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / ((yj - yi) || 0.0001) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function adjustHexLightness(hex, percent) {
+            const clean = (hex || '#cbd5e1').replace('#', '');
+            const num = parseInt(clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean, 16);
+            const amt = Math.round(2.55 * percent);
+            const R = Math.min(255, Math.max(0, (num >> 16) + amt));
+            const G = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + amt));
+            const B = Math.min(255, Math.max(0, (num & 0x0000FF) + amt));
+            return '#' + ((1 << 24) + (R << 16) + (G << 8) + B).toString(16).slice(1);
+        }
+
+        function getOrLoadTexture(dataUrl) {
+            if (!dataUrl) return null;
+            if (textureImageCache.has(dataUrl)) {
+                const img = textureImageCache.get(dataUrl);
+                return img.complete ? img : null;
+            }
+            const img = new Image();
+            img.onload = () => renderCanvas();
+            img.src = dataUrl;
+            textureImageCache.set(dataUrl, img);
+            return null;
+        }
+
+        function getAgglomeratePattern(ctx) {
+            if (agglomeratePatternCache) return agglomeratePatternCache;
+            const pCan = document.createElement('canvas');
+            pCan.width = 48;
+            pCan.height = 48;
+            const pCtx = pCan.getContext('2d');
+
+            pCtx.fillStyle = '#eab308';
+            pCtx.fillRect(0, 0, 48, 48);
+
+            const chips = [
+                { x: 3, y: 4, w: 10, h: 7, c: '#f97316' },
+                { x: 17, y: 3, w: 11, h: 8, c: '#fef08a' },
+                { x: 33, y: 5, w: 10, h: 9, c: '#d97706' },
+                { x: 7, y: 17, w: 12, h: 9, c: '#ec4899' },
+                { x: 24, y: 15, w: 10, h: 11, c: '#38bdf8' },
+                { x: 37, y: 19, w: 8, h: 9, c: '#fef3c7' },
+                { x: 4, y: 32, w: 10, h: 10, c: '#fb923c' },
+                { x: 18, y: 30, w: 12, h: 9, c: '#a3e635' },
+                { x: 33, y: 33, w: 11, h: 10, c: '#b45309' }
+            ];
+            chips.forEach(ch => {
+                pCtx.fillStyle = ch.c;
+                pCtx.beginPath();
+                pCtx.roundRect(ch.x, ch.y, ch.w, ch.h, 2);
+                pCtx.fill();
+            });
+
+            agglomeratePatternCache = ctx.createPattern(pCan, 'repeat');
+            return agglomeratePatternCache;
+        }
+
+        function renderCanvas(exportConfig = null) {
+            const canvas = exportConfig ? exportConfig.canvas : document.getElementById('mattressCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const isExport = !!exportConfig;
+            const dpr = isExport ? 1 : (window.devicePixelRatio || 1);
+            const W = canvas.width;
+            const H = canvas.height;
+
+            ctx.save();
+            ctx.clearRect(0, 0, W, H);
+
+            if (isExport) {
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            if (activeLayers.length === 0) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `500 ${14 * dpr}px Inter, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillText('Agrega capas desde la Biblioteca para construir el plano del colchón', W / 2, H / 2);
+                ctx.restore();
+                return;
+            }
+
+            const showDims = isExport ? true : document.getElementById('toggle-dimensions').checked;
+            const scale = (isExport ? 1.45 : zoomScale) * dpr;
+
+            // Vectores isométricos de esquina frontal
+            const leftDX = 165 * scale;
+            const leftDY = 42 * scale;
+            const rightDX = 225 * scale;
+            const rightDY = -58 * scale;
+
+            const pxPerInch = 22 * scale;
+            const gapPx = isExplodedMode ? (16 * scale) : 0;
+
+            const calcLayerVisualHeight = (l) => {
+                if (l.noMeasure || ((l.type === 'interlining' || l.type === 'base') && l.thickness <= 0.0625)) {
+                    return Math.max(4.5 * scale, l.thickness * pxPerInch);
+                }
+                return Math.max(9 * scale, l.thickness * pxPerInch);
+            };
+
+            const totalStackPx = activeLayers.reduce((sum, l) => sum + calcLayerVisualHeight(l), 0)
+                               + (activeLayers.length - 1) * gapPx;
+
+            const apexX = showDims ? (W * 0.35) : (W * 0.46);
+            const startY = Math.max(92 * scale, (H - totalStackPx) * 0.52);
+
+            layerHitRegions = [];
+            const stackItems = [];
+            let curY = startY;
+
+            activeLayers.forEach((layer, index) => {
+                const hPx = calcLayerVisualHeight(layer);
+                stackItems.push({ layer, index, topY: curY, hPx });
+                curY += hPx + gapPx;
+            });
+
+            // Dibujar de abajo hacia arriba para correcta superposición isométrica
+            for (let i = stackItems.length - 1; i >= 0; i--) {
+                const { layer, index, topY, hPx } = stackItems[i];
+                const isTopMost = index === 0;
+                const isSelected = !isExport && (layer.uid === selectedLayerUid);
+
+                const pTC = { x: apexX, y: topY };
+                const pTL = { x: apexX - leftDX, y: topY - leftDY };
+                const pTR = { x: apexX + rightDX, y: topY + rightDY };
+                const pTB = { x: apexX - leftDX + rightDX, y: topY - leftDY + rightDY };
+
+                const pBC = { x: apexX, y: topY + hPx };
+                const pBL = { x: apexX - leftDX, y: topY - leftDY + hPx };
+                const pBR = { x: apexX + rightDX, y: topY + rightDY + hPx };
+
+                if (!isExport) {
+                    layerHitRegions.unshift({
+                        uid: layer.uid,
+                        polygon: [pTL, pTC, pTR, pBR, pBC, pBL]
+                    });
+                }
+
+                // Cara superior visible en la primera capa o en vista explosionada
+                if (isTopMost || isExplodedMode) {
+                    drawIsometricTopSurface(ctx, layer, pTC, pTL, pTB, pTR, scale);
+                }
+
+                // Caras laterales según el tipo de material
+                if (layer.type === 'bonell') {
+                    drawBonellCoreLayer(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+                } else if (layer.type === 'pocket' || layer.type === 'micropocket') {
+                    drawPocketCoreLayer(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+                } else if (layer.type === 'quilted_top') {
+                    drawQuiltedTopSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+                } else if (layer.type === 'interlining') {
+                    drawInterliningSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+                } else {
+                    drawSolidLayerSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+                }
+
+                // Contorno de selección activo
+                if (isSelected) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(pTL.x, pTL.y);
+                    ctx.lineTo(pTC.x, pTC.y);
+                    ctx.lineTo(pTR.x, pTR.y);
+                    ctx.lineTo(pBR.x, pBR.y);
+                    ctx.lineTo(pBC.x, pBC.y);
+                    ctx.lineTo(pBL.x, pBL.y);
+                    ctx.closePath();
+                    ctx.strokeStyle = '#0284c7';
+                    ctx.lineWidth = 2.5 * dpr;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Cotas técnicas a la derecha
+            if (showDims) {
+                drawDimensionCallouts(ctx, stackItems, apexX, rightDX, rightDY, scale);
+            }
+
+            // Encabezado técnico en exportación PNG
+            if (isExport) {
+                const modelName = document.getElementById('model-name-input').value || 'Ficha Técnica de Colchón';
+                const totalIn = activeLayers.reduce((s, l) => s + getLayerEffectiveInches(l), 0);
+                const totalCm = totalIn * CM_PER_INCH;
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 22px Inter, sans-serif';
+                ctx.fillText(modelName, 36, 44);
+
+                ctx.fillStyle = '#0284c7';
+                ctx.font = '600 14px "JetBrains Mono", monospace';
+                ctx.fillText(`ALTURA TOTAL: ${formatInches(totalIn)} (${totalCm.toFixed(1)} cm)  •  ${activeLayers.length} CAPAS`, 36, 68);
+            }
+
+            ctx.restore();
+        }
+
+        function drawIsometricTopSurface(ctx, layer, pTC, pTL, pTB, pTR, scale) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pTC.x, pTC.y);
+            ctx.lineTo(pTL.x, pTL.y);
+            ctx.lineTo(pTB.x, pTB.y);
+            ctx.lineTo(pTR.x, pTR.y);
+            ctx.closePath();
+
+            const texImg = getOrLoadTexture(layer.imageData);
+            const isAgg = layer.type === 'foam' && layer.foamStyle === 'agglomerate';
+
+            if (texImg) {
+                ctx.save();
+                ctx.clip();
+                const minX = Math.min(pTL.x, pTB.x, pTC.x, pTR.x);
+                const minY = Math.min(pTL.y, pTB.y, pTC.y, pTR.y);
+                const maxX = Math.max(pTL.x, pTB.x, pTC.x, pTR.x);
+                const maxY = Math.max(pTL.y, pTB.y, pTC.y, pTR.y);
+                ctx.drawImage(texImg, minX, minY, maxX - minX, maxY - minY);
+                ctx.restore();
+            } else if (isAgg) {
+                ctx.fillStyle = getAgglomeratePattern(ctx);
+                ctx.fill();
+            } else {
+                const grad = ctx.createLinearGradient(pTB.x, pTB.y, pTC.x, pTC.y);
+                grad.addColorStop(0, adjustHexLightness(layer.color, 12));
+                grad.addColorStop(1, layer.color);
+                ctx.fillStyle = grad;
+                ctx.fill();
+            }
+
+            ctx.strokeStyle = adjustHexLightness(layer.color, -25);
+            ctx.lineWidth = 1 * scale;
+            ctx.stroke();
+
+            // Patrón matelassé y vivo perimetral para tela acolchada
+            if (layer.type === 'quilted_top' && !texImg) {
+                ctx.clip();
+                ctx.strokeStyle = adjustHexLightness(layer.color, -15);
+                ctx.lineWidth = 1.1 * scale;
+                const lines = 14;
+                for (let s = 1; s < lines; s++) {
+                    const t = s / lines;
+                    ctx.beginPath();
+                    ctx.moveTo(pTL.x + (pTC.x - pTL.x) * t, pTL.y + (pTC.y - pTL.y) * t);
+                    ctx.lineTo(pTB.x + (pTR.x - pTB.x) * t, pTB.y + (pTR.y - pTB.y) * t);
+                    ctx.stroke();
+                }
+
+                // Ribete / vivo decorativo
+                const tRib = 0.34;
+                ctx.beginPath();
+                ctx.moveTo(pTL.x + (pTC.x - pTL.x) * tRib, pTL.y + (pTC.y - pTL.y) * tRib);
+                ctx.lineTo(pTB.x + (pTR.x - pTB.x) * tRib, pTB.y + (pTR.y - pTB.y) * tRib);
+                ctx.strokeStyle = layer.accent || '#e0533c';
+                ctx.lineWidth = 3 * scale;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawSolidLayerSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale) {
+            const texImg = getOrLoadTexture(layer.imageData);
+            const isAgg = layer.type === 'foam' && layer.foamStyle === 'agglomerate';
+
+            const renderSide = (p1, p2, p3, p4, shadeDelta, overlayAlpha) => {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.lineTo(p3.x, p3.y);
+                ctx.lineTo(p4.x, p4.y);
+                ctx.closePath();
+
+                if (texImg) {
+                    ctx.clip();
+                    const minX = Math.min(p1.x, p2.x);
+                    const maxX = Math.max(p1.x, p2.x);
+                    const minY = Math.min(p1.y, p2.y);
+                    const maxY = Math.max(p3.y, p4.y);
+                    ctx.drawImage(texImg, minX, minY, maxX - minX, maxY - minY);
+                    ctx.fillStyle = `rgba(0,0,0,${overlayAlpha})`;
+                    ctx.fill();
+                } else if (isAgg) {
+                    ctx.fillStyle = getAgglomeratePattern(ctx);
+                    ctx.fill();
+                    ctx.fillStyle = `rgba(0,0,0,${overlayAlpha})`;
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = adjustHexLightness(layer.color, shadeDelta);
+                    ctx.fill();
+                }
+
+                ctx.strokeStyle = adjustHexLightness(layer.color, -26);
+                ctx.lineWidth = 0.8 * scale;
+                ctx.stroke();
+                ctx.restore();
+            };
+
+            renderSide(pTL, pTC, pBC, pBL, -6, 0.06);
+            renderSide(pTC, pTR, pBR, pBC, -15, 0.16);
+        }
+
+        function drawQuiltedTopSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale) {
+            drawSolidLayerSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pBL.x, pBL.y - 1.5 * scale);
+            ctx.lineTo(pBC.x, pBC.y - 1.5 * scale);
+            ctx.lineTo(pBR.x, pBR.y - 1.5 * scale);
+            ctx.strokeStyle = adjustHexLightness(layer.color, -32);
+            ctx.lineWidth = 2 * scale;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawInterliningSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale) {
+            drawSolidLayerSides(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,255,255,0.32)';
+            ctx.lineWidth = 0.9 * scale;
+            ctx.setLineDash([2.5 * scale, 3 * scale]);
+            ctx.beginPath();
+            ctx.moveTo(pTL.x, (pTL.y + pBL.y) / 2);
+            ctx.lineTo(pTC.x, (pTC.y + pBC.y) / 2);
+            ctx.lineTo(pTR.x, (pTR.y + pBR.y) / 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawFoamEncasedSegment(ctx, layer, p1, p2, p3, p4, isLeft, scale, pType) {
+            const isAgg = pType === 'foam_agglomerate';
+            const foamColor = layer.accent || '#475569';
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.lineTo(p3.x, p3.y);
+            ctx.lineTo(p4.x, p4.y);
+            ctx.closePath();
+
+            if (isAgg) {
+                ctx.fillStyle = getAgglomeratePattern(ctx);
+                ctx.fill();
+                ctx.fillStyle = isLeft ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.18)';
+                ctx.fill();
+                ctx.strokeStyle = '#92400e';
+            } else {
+                ctx.fillStyle = adjustHexLightness(foamColor, isLeft ? -4 : -14);
+                ctx.fill();
+                ctx.strokeStyle = adjustHexLightness(foamColor, -26);
+            }
+            ctx.lineWidth = 0.9 * scale;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPerimeterSupportsMZ(ctx, aTop, bTop, aBot, bBot, supportType, wireColor, scale) {
+            const len = Math.hypot(bTop.x - aTop.x, bTop.y - aTop.y);
+            const spacing = 52 * scale;
+            const count = Math.max(1, Math.floor(len / spacing));
+
+            ctx.save();
+            ctx.strokeStyle = wireColor;
+            ctx.lineWidth = 2.3 * scale;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            for (let i = 0; i < count; i++) {
+                const tCenter = (i + 0.5) / count;
+                const halfSpan = Math.min(0.32 / count, (11 * scale) / Math.max(1, len));
+                const tL = tCenter - halfSpan;
+                const tR = tCenter + halfSpan;
+
+                const pt = (t, fracY) => {
+                    const tx = aTop.x + (bTop.x - aTop.x) * t;
+                    const ty = aTop.y + (bTop.y - aTop.y) * t + 3 * scale;
+                    const bx = aBot.x + (bBot.x - aBot.x) * t;
+                    const by = aBot.y + (bBot.y - aBot.y) * t - 3 * scale;
+                    return { x: tx + (bx - tx) * fracY, y: ty + (by - ty) * fracY };
+                };
+
+                ctx.beginPath();
+                if (supportType === 'support_m') {
+                    const p1 = pt(tL, 1.0);
+                    const p2 = pt(tL + (tR - tL) * 0.14, 0.0);
+                    const p3 = pt(tCenter, 0.58);
+                    const p4 = pt(tR - (tR - tL) * 0.14, 0.0);
+                    const p5 = pt(tR, 1.0);
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.lineTo(p3.x, p3.y);
+                    ctx.lineTo(p4.x, p4.y);
+                    ctx.lineTo(p5.x, p5.y);
+                } else {
+                    const p1 = pt(tL, 0.0);
+                    const p2 = pt(tR, 0.0);
+                    const p3 = pt(tL, 1.0);
+                    const p4 = pt(tR, 1.0);
+                    ctx.moveTo(p1.x, p1.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.lineTo(p3.x, p3.y);
+                    ctx.lineTo(p4.x, p4.y);
+                }
+                ctx.stroke();
+
+                // Grapas de unión
+                ctx.fillStyle = '#0f172a';
+                const clips = supportType === 'support_m'
+                    ? [pt(tL, 1.0), pt(tL + (tR - tL) * 0.14, 0.0), pt(tR - (tR - tL) * 0.14, 0.0), pt(tR, 1.0)]
+                    : [pt(tL, 0.0), pt(tR, 0.0), pt(tL, 1.0), pt(tR, 1.0)];
+                clips.forEach(c => {
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, 1.7 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+            ctx.restore();
+        }
+
+        function drawPocketCoreLayer(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale) {
+            const pType = layer.perimeterType || 'none';
+            const hasFoamBox = (pType === 'foam_sponge' || pType === 'foam_agglomerate');
+            const isMicro = layer.type === 'micropocket';
+            const coilW = (isMicro ? 11 : 15) * scale;
+            const foamWallW = hasFoamBox ? (28 * scale) : 0;
+
+            const renderPocketSide = (pTopA, pTopB, pBotA, pBotB, isLeft) => {
+                const dx = pTopB.x - pTopA.x;
+                const dy = pTopB.y - pTopA.y;
+                const len = Math.hypot(dx, dy);
+
+                // Si modo "full", todo el cajón cubre los resortes
+                if (hasFoamBox && cutawayMode === 'full') {
+                    drawFoamEncasedSegment(ctx, layer, pTopA, pTopB, pBotB, pBotA, isLeft, scale, pType);
+                    return;
+                }
+
+                let t0 = 0, t1 = 1;
+                if (hasFoamBox && len > foamWallW * 1.5) {
+                    const r = foamWallW / len;
+                    if (isLeft) t1 = 1 - r;
+                    else t0 = r;
+                }
+
+                const sTopA = { x: pTopA.x + dx * t0, y: pTopA.y + dy * t0 };
+                const sTopB = { x: pTopA.x + dx * t1, y: pTopA.y + dy * t1 };
+                const sBotA = { x: pBotA.x + dx * t0, y: pBotA.y + dy * t0 };
+                const sBotB = { x: pBotA.x + dx * t1, y: pBotA.y + dy * t1 };
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(sTopA.x, sTopA.y);
+                ctx.lineTo(sTopB.x, sTopB.y);
+                ctx.lineTo(sBotB.x, sBotB.y);
+                ctx.lineTo(sBotA.x, sBotA.y);
+                ctx.closePath();
+                ctx.fillStyle = adjustHexLightness(layer.color, isLeft ? -16 : -26);
+                ctx.fill();
+                ctx.clip();
+
+                const subLen = Math.hypot(sTopB.x - sTopA.x, sTopB.y - sTopA.y);
+                const count = Math.max(1, Math.floor(subLen / coilW));
+
+                for (let i = 0; i < count; i++) {
+                    const u0 = i / count;
+                    const u1 = (i + 1) / count;
+                    const x0 = sTopA.x + (sTopB.x - sTopA.x) * u0;
+                    const y0 = sTopA.y + (sTopB.y - sTopA.y) * u0;
+                    const x1 = sTopA.x + (sTopB.x - sTopA.x) * u1;
+                    const y1 = sTopA.y + (sTopB.y - sTopA.y) * u1;
+
+                    const midY = (y0 + y1) / 2;
+                    const w = Math.abs(x1 - x0);
+
+                    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+                    grad.addColorStop(0, adjustHexLightness(layer.color, -14));
+                    grad.addColorStop(0.35, adjustHexLightness(layer.color, 18));
+                    grad.addColorStop(0.75, layer.color);
+                    grad.addColorStop(1, adjustHexLightness(layer.color, -24));
+
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.roundRect(Math.min(x0, x1), midY, w, hPx, w * 0.35);
+                    ctx.fill();
+
+                    ctx.strokeStyle = adjustHexLightness(layer.color, -32);
+                    ctx.lineWidth = 0.7 * scale;
+                    ctx.stroke();
+
+                    // Aros internos sugeridos del resorte ensacado
+                    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+                    ctx.lineWidth = 0.6 * scale;
+                    for (let r = 1; r <= 3; r++) {
+                        const ry = midY + (hPx * r) / 4;
+                        ctx.beginPath();
+                        ctx.moveTo(Math.min(x0, x1) + 1.5, ry);
+                        ctx.lineTo(Math.max(x0, x1) - 1.5, ry);
+                        ctx.stroke();
+                    }
+                }
+
+                if (pType === 'support_m' || pType === 'support_z') {
+                    drawPerimeterSupportsMZ(ctx, sTopA, sTopB, sBotA, sBotB, pType, '#f8fafc', scale);
+                }
+                ctx.restore();
+
+                if (hasFoamBox) {
+                    const fTopA = isLeft ? sTopB : pTopA;
+                    const fTopB = isLeft ? pTopB : sTopA;
+                    const fBotA = isLeft ? sBotB : pBotA;
+                    const fBotB = isLeft ? pBotB : sBotA;
+                    drawFoamEncasedSegment(ctx, layer, fTopA, fTopB, fBotB, fBotA, isLeft, scale, pType);
+                }
+            };
+
+            renderPocketSide(pTL, pTC, pBL, pBC, true);
+            renderPocketSide(pTC, pTR, pBC, pBR, false);
+        }
+
+        function drawBonellCoreLayer(ctx, layer, pTC, pTL, pTR, pBC, pBL, pBR, hPx, scale) {
+            const pType = layer.perimeterType || 'none';
+            const hasFoamBox = (pType === 'foam_sponge' || pType === 'foam_agglomerate');
+            const foamWallW = hasFoamBox ? (28 * scale) : 0;
+
+            const renderBonellSide = (pTopA, pTopB, pBotA, pBotB, isLeft) => {
+                const dx = pTopB.x - pTopA.x;
+                const dy = pTopB.y - pTopA.y;
+                const len = Math.hypot(dx, dy);
+
+                if (hasFoamBox && cutawayMode === 'full') {
+                    drawFoamEncasedSegment(ctx, layer, pTopA, pTopB, pBotB, pBotA, isLeft, scale, pType);
+                    return;
+                }
+
+                let t0 = 0, t1 = 1;
+                if (hasFoamBox && len > foamWallW * 1.5) {
+                    const r = foamWallW / len;
+                    if (isLeft) t1 = 1 - r;
+                    else t0 = r;
+                }
+
+                const aTop = { x: pTopA.x + dx * t0, y: pTopA.y + dy * t0 };
+                const bTop = { x: pTopA.x + dx * t1, y: pTopA.y + dy * t1 };
+                const aBot = { x: pBotA.x + dx * t0, y: pBotA.y + dy * t0 };
+                const bBot = { x: pBotA.x + dx * t1, y: pBotA.y + dy * t1 };
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(aTop.x, aTop.y);
+                ctx.lineTo(bTop.x, bTop.y);
+                ctx.lineTo(bBot.x, bBot.y);
+                ctx.lineTo(aBot.x, aBot.y);
+                ctx.closePath();
+                ctx.fillStyle = isLeft ? '#e2e8f0' : '#cbd5e1';
+                ctx.fill();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 0.8 * scale;
+                ctx.stroke();
+                ctx.clip();
+
+                const subLen = Math.hypot(bTop.x - aTop.x, bTop.y - aTop.y);
+                const springSpacing = 28 * scale;
+                const count = Math.max(1, Math.floor(subLen / springSpacing));
+                const wireColor = layer.color || '#1e293b';
+
+                for (let i = 0; i < count; i++) {
+                    const tMid = (i + 0.5) / count;
+                    const cx = aTop.x + (bTop.x - aTop.x) * tMid;
+                    const topY = aTop.y + (bTop.y - aTop.y) * tMid + 3.5 * scale;
+                    const botY = aBot.y + (bBot.y - aBot.y) * tMid - 3.5 * scale;
+                    const coilH = Math.max(12 * scale, botY - topY);
+
+                    const rMax = Math.min(11.5 * scale, (subLen / count) * 0.44);
+                    const rMin = rMax * 0.44;
+                    const ryRing = Math.max(2.2 * scale, rMax * 0.28);
+
+                    ctx.save();
+
+                    // Coil Encased: cilindro hueco de espuma blanca dentro del resorte perimetral
+                    if (pType === 'coil_encased') {
+                        const tubeR = rMax * 0.72;
+                        const tubeRy = ryRing * 0.78;
+                        const tubeGrad = ctx.createLinearGradient(cx - tubeR, topY, cx + tubeR, topY);
+                        tubeGrad.addColorStop(0, '#cbd5e1');
+                        tubeGrad.addColorStop(0.3, '#ffffff');
+                        tubeGrad.addColorStop(0.75, '#f8fafc');
+                        tubeGrad.addColorStop(1, '#94a3b8');
+
+                        ctx.fillStyle = tubeGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - tubeR, topY);
+                        ctx.lineTo(cx - tubeR, botY);
+                        ctx.ellipse(cx, botY, tubeR, tubeRy, 0, Math.PI, 0, true);
+                        ctx.lineTo(cx + tubeR, topY);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.lineWidth = 0.7 * scale;
+                        ctx.stroke();
+
+                        // Boca superior hueca
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.beginPath();
+                        ctx.ellipse(cx, topY, tubeR, tubeRy, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.beginPath();
+                        ctx.ellipse(cx, topY, tubeR * 0.46, tubeRy * 0.46, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.strokeStyle = wireColor;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+
+                    // Anillo superior ancho + nudo lateral
+                    ctx.lineWidth = 1.7 * scale;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, topY, rMax, ryRing, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = wireColor;
+                    ctx.beginPath();
+                    ctx.arc(cx + rMax * 0.96, topY, 1.8 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Anillo inferior ancho + nudo lateral
+                    ctx.beginPath();
+                    ctx.ellipse(cx, botY, rMax, ryRing, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(cx + rMax * 0.96, botY, 1.8 * scale, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Espiral bicónica continua de 3.5 vueltas
+                    ctx.lineWidth = 1.45 * scale;
+                    ctx.beginPath();
+                    const turns = 3.5;
+                    const steps = 64;
+                    for (let s = 0; s <= steps; s++) {
+                        const u = s / steps;
+                        const angle = u * turns * Math.PI * 2 + Math.PI * 0.15;
+                        const waist = Math.pow(Math.abs(2 * u - 1), 1.45);
+                        let rx = rMin + (rMax - rMin) * waist;
+                        if (pType === 'coil_encased') {
+                            rx = Math.max(rx, rMax * 0.76);
+                        }
+                        const ryLoop = ryRing * (0.65 + 0.35 * waist);
+                        const px = cx + Math.cos(angle) * rx;
+                        const py = topY + u * coilH + Math.sin(angle) * ryLoop;
+                        if (s === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Varilla perimetral superior e inferior
+                ctx.strokeStyle = layer.accent || '#334155';
+                ctx.lineWidth = 2 * scale;
+                ctx.beginPath();
+                ctx.moveTo(aTop.x, aTop.y + 3 * scale);
+                ctx.lineTo(bTop.x, bTop.y + 3 * scale);
+                ctx.moveTo(aBot.x, aBot.y - 3 * scale);
+                ctx.lineTo(bBot.x, bBot.y - 3 * scale);
+                ctx.stroke();
+
+                // Soportes laterales en M o en Z
+                if (pType === 'support_m' || pType === 'support_z') {
+                    drawPerimeterSupportsMZ(ctx, aTop, bTop, aBot, bBot, pType, '#0369a1', scale);
+                }
+
+                ctx.restore();
+
+                if (hasFoamBox) {
+                    const fTopA = isLeft ? bTop : pTopA;
+                    const fTopB = isLeft ? pTopB : aTop;
+                    const fBotA = isLeft ? bBot : pBotA;
+                    const fBotB = isLeft ? pBotB : aBot;
+                    drawFoamEncasedSegment(ctx, layer, fTopA, fTopB, fBotB, fBotA, isLeft, scale, pType);
+                }
+            };
+
+            renderBonellSide(pTL, pTC, pBL, pBC, true);
+            renderBonellSide(pTC, pTR, pBC, pBR, false);
+        }
+
+        function drawDimensionCallouts(ctx, stackItems, apexX, rightDX, rightDY, scale) {
+            ctx.save();
+            const labelX = apexX + rightDX + (42 * scale);
+            let lastY = -999;
+            const minGap = 25 * scale;
+
+            stackItems.forEach(({ layer, index, topY, hPx }) => {
+                const anchorX = apexX + rightDX;
+                const anchorY = topY + rightDY + (hPx / 2);
+
+                let textY = anchorY;
+                if (textY - lastY < minGap) {
+                    textY = lastY + minGap;
+                }
+                lastY = textY;
+
+                ctx.beginPath();
+                ctx.moveTo(anchorX, anchorY);
+                ctx.lineTo(anchorX + 18 * scale, textY);
+                ctx.lineTo(labelX - 6 * scale, textY);
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 1 * scale;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(anchorX, anchorY, 2.5 * scale, 0, Math.PI * 2);
+                ctx.fillStyle = '#0284c7';
+                ctx.fill();
+
+                const pLabel = isSpringType(layer.type) && layer.perimeterType && layer.perimeterType !== 'none'
+                    ? ` [${getPerimeterLabel(layer.perimeterType)}]`
+                    : '';
+                const titleLine = `${index + 1}. ${layer.name}${pLabel}`;
+                const subLine = `${formatDual(layer.thickness, layer.noMeasure)} • ${getCategoryName(layer.type)}`;
+
+                ctx.font = `600 ${Math.max(10, Math.round(11.5 * scale))}px Inter, sans-serif`;
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(titleLine, labelX, textY - 2 * scale);
+
+                ctx.font = `500 ${Math.max(9, Math.round(10 * scale))}px "JetBrains Mono", monospace`;
+                ctx.fillStyle = '#0284c7';
+                ctx.fillText(subLine, labelX, textY + 10 * scale);
+            });
+
+            ctx.restore();
+        }
+
+        /**
+         * ============================================================================
+         * EXPORTACIÓN PNG, FICHA TÉCNICA, PORTAPAPELES Y CSV
+         * ============================================================================
+         */
+        function exportPNG() {
+            if (activeLayers.length === 0) {
+                showToast('Agrega al menos una capa antes de exportar', '⚠️');
+                return;
+            }
+            const expCanvas = document.createElement('canvas');
+            expCanvas.width = 1650;
+            expCanvas.height = Math.max(960, 440 + activeLayers.length * 86);
+
+            renderCanvas({ canvas: expCanvas });
+
+            const slug = (document.getElementById('model-name-input').value || 'ficha_tecnica_colchon')
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '_');
+
+            const link = document.createElement('a');
+            link.download = `${slug}_plano_tecnico.png`;
+            link.href = expCanvas.toDataURL('image/png');
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            showToast('Plano PNG de alta resolución descargado');
+        }
+
+        function openSpecModal() {
+            const modal = document.getElementById('spec-modal');
+            const tbody = document.getElementById('spec-table-body');
+            const modelName = document.getElementById('model-name-input').value || 'Colchón';
+            document.getElementById('spec-modal-subtitle').textContent = `Modelo: ${modelName}`;
+
+            tbody.innerHTML = '';
+            let totalIn = 0;
+
+            activeLayers.forEach((layer, idx) => {
+                totalIn += getLayerEffectiveInches(layer);
+
+                let typeDesc = getCategoryName(layer.type);
+                if (isSpringType(layer.type)) {
+                    const pLabel = getPerimeterLabel(layer.perimeterType || 'none');
+                    typeDesc += ` — ${pLabel}`;
+                } else if (layer.type === 'foam' && layer.foamStyle === 'agglomerate') {
+                    typeDesc += ' — Aglomerado';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-2 px-3 font-mono font-bold text-slate-500">${idx + 1}</td>
+                    <td class="py-2 px-3 font-semibold text-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-xs border border-slate-300 shrink-0" style="background-color: ${layer.color}"></span>
+                            <span>${layer.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-2 px-3 text-slate-600">${typeDesc}</td>
+                    <td class="py-2 px-3 text-right font-mono font-bold text-slate-900">${formatInches(layer.thickness, layer.noMeasure)}</td>
+                    <td class="py-2 px-3 text-right font-mono text-slate-500">${formatCm(layer.thickness, layer.noMeasure)}</td>
+                    <td class="py-2 px-3 text-slate-500">${layer.notes || '—'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('spec-total-in').textContent = formatInches(totalIn);
+            document.getElementById('spec-total-cm').textContent = `${(totalIn * CM_PER_INCH).toFixed(1)} cm`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSpecModal() {
+            const modal = document.getElementById('spec-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copySpecTable() {
+            const modelName = document.getElementById('model-name-input').value || 'Colchón';
+            let tsv = `FICHA TÉCNICA DE ARMADO - ${modelName.toUpperCase()}\n`;
+            tsv += `Pos.\tComponente / Capa\tTipo / Refuerzo Perimetral\tGrosor (in)\tGrosor (cm)\tObservaciones\n`;
+
+            let totalIn = 0;
+            activeLayers.forEach((l, i) => {
+                totalIn += getLayerEffectiveInches(l);
+                let typeDesc = getCategoryName(l.type);
+                if (isSpringType(l.type)) {
+                    typeDesc += ` - ${getPerimeterLabel(l.perimeterType || 'none')}`;
+                }
+                tsv += `${i + 1}\t${l.name}\t${typeDesc}\t${formatInches(l.thickness, l.noMeasure)}\t${formatCm(l.thickness, l.noMeasure)}\t${l.notes || ''}\n`;
+            });
+            tsv += `\tALTURA TOTAL DEL COLCHÓN\t\t${formatInches(totalIn)}\t${(totalIn * CM_PER_INCH).toFixed(1)} cm\t\n`;
+
+            const ta = document.createElement('textarea');
+            ta.value = tsv;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+
+            showToast('Tabla técnica copiada para Excel / Word');
+        }
+
+        function downloadSpecCSV() {
+            const modelName = document.getElementById('model-name-input').value || 'Colchon';
+            const escapeCSV = (str) => `"${String(str || '').replace(/"/g, '""')}"`;
+
+            let csv = 'Pos.,Componente / Capa,Tipo / Refuerzo Perimetral,Grosor (in),Grosor (cm),Observaciones\n';
+            let totalIn = 0;
+
+            activeLayers.forEach((l, i) => {
+                totalIn += getLayerEffectiveInches(l);
+                let typeDesc = getCategoryName(l.type);
+                if (isSpringType(l.type)) {
+                    typeDesc += ` - ${getPerimeterLabel(l.perimeterType || 'none')}`;
+                }
+                csv += [
+                    i + 1,
+                    escapeCSV(l.name),
+                    escapeCSV(typeDesc),
+                    escapeCSV(formatInches(l.thickness, l.noMeasure)),
+                    escapeCSV(formatCm(l.thickness, l.noMeasure)),
+                    escapeCSV(l.notes || '')
+                ].join(',') + '\n';
+            });
+
+            csv += `,"ALTURA TOTAL DEL COLCHÓN","",${escapeCSV(formatInches(totalIn))},${escapeCSV((totalIn * CM_PER_INCH).toFixed(1) + ' cm')},""\n`;
+
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${modelName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}_ficha_tecnica.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            showToast('Archivo CSV descargado');
+        }
+
+        // Exponer todas las funciones manejadoras en window
+        window.openLibraryModal = openLibraryModal;
+        window.closeLibraryModal = closeLibraryModal;
+        window.onModalTypeChange = onModalTypeChange;
+        window.setModalOneThirtySecond = setModalOneThirtySecond;
+        window.onModalNoMeasureToggle = onModalNoMeasureToggle;
+        window.handleTextureUpload = handleTextureUpload;
+        window.clearUploadedTexture = clearUploadedTexture;
+        window.saveLibraryItem = saveLibraryItem;
+        window.renderLibraryList = renderLibraryList;
+        window.exportLibraryJSON = exportLibraryJSON;
+        window.importLibraryJSON = importLibraryJSON;
+        window.resetDefaultLibrary = resetDefaultLibrary;
+        window.addLibraryItemToActive = addLibraryItemToActive;
+
+        window.loadSampleMattress = loadSampleMattress;
+        window.duplicateActiveLayer = duplicateActiveLayer;
+        window.removeActiveLayer = removeActiveLayer;
+        window.moveActiveLayer = moveActiveLayer;
+        window.selectActiveLayer = selectActiveLayer;
+        window.updateActiveLayerName = updateActiveLayerName;
+        window.updateActiveLayerThickness = updateActiveLayerThickness;
+        window.setActiveLayerOneThirtySecond = setActiveLayerOneThirtySecond;
+        window.toggleActiveLayerNoMeasure = toggleActiveLayerNoMeasure;
+        window.updateActiveLayerPerimeter = updateActiveLayerPerimeter;
+        window.updateActiveLayerColor = updateActiveLayerColor;
+
+        window.setExplodedMode = setExplodedMode;
+        window.setCutawayMode = setCutawayMode;
+        window.adjustZoom = adjustZoom;
+        window.renderCanvas = renderCanvas;
+        window.exportPNG = exportPNG;
+        window.openSpecModal = openSpecModal;
+        window.closeSpecModal = closeSpecModal;
+        window.copySpecTable = copySpecTable;
+        window.downloadSpecCSV = downloadSpecCSV;
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            loadPersistentState();
+            renderLibraryList();
+            renderActiveLayers();
+            setupCanvasHitDetection();
+            resizeCanvasToContainer();
+            window.addEventListener('resize', resizeCanvasToContainer);
+        };
+    </script>
+</body>
+</html>
